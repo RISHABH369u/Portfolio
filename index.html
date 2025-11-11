@@ -1,1 +1,350 @@
+# Aditya (RISHABH369u) — Portfolio
+
+This single-file export contains a complete React + Vite + Tailwind + Three.js (react-three/fiber + drei) portfolio scaffold with a heavy, interactive 3D fullscreen hero, light/dark theme toggle, projects grid, About, and contact mailto. All content is prefilled from your answers (Aditya / draft bio / 3 placeholder projects). Replace images and project links as you like.
+
+---
+
+---- FILE: package.json ----
+{
+  "name": "aditya-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "three": "^0.158.0",
+    "@react-three/fiber": "^8.14.0",
+    "@react-three/drei": "^9.45.0",
+    "framer-motion": "^10.12.16",
+    "clsx": "^1.2.1"
+  },
+  "devDependencies": {
+    "vite": "^5.1.0",
+    "tailwindcss": "^4.2.0",
+    "postcss": "^8.4.0",
+    "autoprefixer": "^10.4.0"
+  }
+}
+
+---- FILE: vite.config.js ----
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})
+
+---- FILE: index.html ----
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aditya — Portfolio</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+---- FILE: tailwind.config.cjs ----
+module.exports = {
+  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"] ,
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+}
+
+---- FILE: postcss.config.cjs ----
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+
+---- FILE: src/main.jsx ----
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App'
+import './index.css'
+
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+)
+
+---- FILE: src/index.css ----
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg: #0f172a;
+  --muted: #94a3b8;
+  --accent: #00a8b6;
+}
+
+[data-theme='light']{
+  --bg: #f8fafc;
+  --muted: #475569;
+  --accent: #0077b6;
+}
+
+html,body,#root{height:100%;}
+body{
+  background:var(--bg);
+  color: white;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+/* small helpers */
+.container{max-width:1200px;margin-left:auto;margin-right:auto;padding:0 20px}
+
+---- FILE: src/App.jsx ----
+import React, { useEffect, useState } from 'react'
+import Navbar from './components/Navbar'
+import Hero from './components/Hero'
+import Projects from './components/Projects'
+import About from './components/About'
+import Footer from './components/Footer'
+
+export default function App(){
+  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark')
+
+  useEffect(()=>{
+    document.documentElement.setAttribute('data-theme', theme)
+    localStorage.setItem('theme', theme)
+  },[theme])
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar theme={theme} setTheme={setTheme} />
+      <main className="flex-1">
+        <Hero />
+        <section className="pt-24 pb-16 container">
+          <Projects />
+        </section>
+        <section className="pb-28 bg-transparent">
+          <About />
+        </section>
+      </main>
+      <Footer />
+    </div>
+  )
+}
+
+---- FILE: src/components/Navbar.jsx ----
+import React from 'react'
+import clsx from 'clsx'
+
+export default function Navbar({theme, setTheme}){
+  return (
+    <nav className="fixed w-full top-0 left-0 z-50">
+      <div className="container flex items-center justify-between py-4">
+        <div className="flex items-center gap-3">
+          <div className="text-xl font-bold">Aditya</div>
+          <div className="text-sm text-[--muted] hidden md:block">I build everything I want to</div>
+        </div>
+        <div className="flex items-center gap-4">
+          <a href="#projects" className="text-sm">Projects</a>
+          <a href="#about" className="text-sm">About</a>
+          <a href="mailto:rishcrets@gmail.com" className="text-sm">Contact</a>
+
+          <button aria-label="Toggle theme" onClick={()=>setTheme(theme==='dark'?'light':'dark')} className="px-3 py-1 border rounded">
+            {theme==='dark' ? 'Light' : 'Dark'}
+          </button>
+        </div>
+      </div>
+    </nav>
+  )
+}
+
+---- FILE: src/components/Hero.jsx ----
+import React, { Suspense } from 'react'
+import { Canvas } from '@react-three/fiber'
+import { Stars, OrbitControls } from '@react-three/drei'
+import { motion } from 'framer-motion'
+
+function StarsLayer(){
+  return (
+    <Stars radius={100} depth={50} count={8000} factor={4} fade />
+  )
+}
+
+export default function Hero(){
+  return (
+    <section className="h-screen relative flex items-center justify-center">
+      <Canvas className="absolute inset-0" camera={{ position: [0,0,15], fov: 60 }}>
+        <Suspense fallback={null}>
+          <ambientLight intensity={0.6} />
+          <pointLight position={[10,10,10]} />
+          <StarsLayer />
+          <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.2} />
+        </Suspense>
+      </Canvas>
+
+      <div className="relative z-10 text-center px-6">
+        <motion.h1 initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{delay:0.2}} className="text-4xl md:text-6xl font-extrabold">Aditya</motion.h1>
+        <motion.p initial={{opacity:0}} animate={{opacity:1}} transition={{delay:0.4}} className="mt-4 max-w-xl text-[--muted]">I build everything I want to — from immersive web experiences to elegant apps. I design, prototype and ship things that feel alive.</motion.p>
+
+        <div className="mt-8 flex items-center justify-center gap-4">
+          <a href="mailto:rishcrets@gmail.com" className="px-4 py-2 rounded-md border">Get in touch</a>
+          <a href="#projects" className="px-4 py-2 rounded-md bg-[--accent]">See projects</a>
+        </div>
+
+        <div className="mt-6 text-[--muted] text-sm">Instagram: <a href="https://www.instagram.com/adityabarman64/?hl=en" target="_blank" rel="noreferrer" className="underline">@adityabarman64</a></div>
+      </div>
+    </section>
+  )
+}
+
+---- FILE: src/components/Projects.jsx ----
+import React from 'react'
+
+const projects = [
+  {
+    id:1,
+    title:'Project Aurora',
+    blurb:'An immersive 3D web demo built with Three.js and React — experimental shaders and generative visuals.',
+    tech:'React • Three.js • GLSL',
+  },
+  {
+    id:2,
+    title:'MiniRent UI',
+    blurb:'A compact room-rental mobile UI prototype with fast listings and smart filters (placeholder).',
+    tech:'React Native • Supabase • Kotlin',
+  },
+  {
+    id:3,
+    title:'Barman\'s Bakery',
+    blurb:'Brand + packaging mockups for a local bakery — logo, label, and small e‑commerce screens.',
+    tech:'Figma • Illustrator',
+  }
+]
+
+export default function Projects(){
+  return (
+    <div id="projects" className="container">
+      <h2 className="text-3xl font-bold">Selected projects</h2>
+      <p className="text-[--muted] mt-2">A few highlights — click any card to open the repo or demo (placeholders).</p>
+
+      <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        {projects.map(p=> (
+          <article key={p.id} className="p-6 rounded-xl border bg-opacity-5 backdrop-blur-sm">
+            <h3 className="text-xl font-semibold">{p.title}</h3>
+            <p className="text-[--muted] mt-2">{p.blurb}</p>
+            <div className="mt-4 text-sm text-[--muted]">{p.tech}</div>
+            <div className="mt-4 flex gap-3">
+              <a className="text-sm px-3 py-1 border rounded" href="#">Repo</a>
+              <a className="text-sm px-3 py-1 border rounded" href="#">Live</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+---- FILE: src/components/About.jsx ----
+import React from 'react'
+
+export default function About(){
+  return (
+    <div id="about" className="container py-20">
+      <h2 className="text-3xl font-bold">About</h2>
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div>
+          <p className="text-[--muted]">Aditya — a 19‑year‑old maker from Madhya Pradesh, India. I build everything I want to: immersive 3D web experiences, mobile UI, and experimental interactive visuals. I love animals, run small NGO projects, and I code full‑stack prototypes that ship fast.
+          </p>
+
+          <h3 className="mt-6 text-xl font-semibold">Skills</h3>
+          <ul className="mt-2 text-[--muted] list-disc list-inside">
+            <li>JavaScript / React / Three.js — advanced</li>
+            <li>Android / Kotlin — intermediate</li>
+            <li>Supabase / Backend basics — intermediate</li>
+            <li>UI/UX / Figma — intermediate</li>
+          </ul>
+        </div>
+        <div>
+          <div className="w-full rounded-xl border p-6 text-center">
+            <img src="https://via.placeholder.com/240" alt="profile" className="mx-auto rounded-full mb-4" />
+            <div className="font-semibold">Aditya</div>
+            <div className="text-[--muted] text-sm">Maker • Developer • Dreamer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+---- FILE: src/components/Footer.jsx ----
+import React from 'react'
+
+export default function Footer(){
+  return (
+    <footer className="py-8 mt-12 border-t text-[--muted]">
+      <div className="container flex items-center justify-between">
+        <div>© {new Date().getFullYear()} Aditya</div>
+        <div className="flex items-center gap-4">
+          <a href="https://www.instagram.com/adityabarman64/?hl=en" target="_blank" rel="noreferrer">Instagram</a>
+          <a href="mailto:rishcrets@gmail.com">rishcrets@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+---- FILE: README.md ----
+# Aditya — Portfolio
+
+This repo is a starting point for your portfolio site (React + Vite + Tailwind + Three.js).
+
+## Features
+- Fullscreen 3D hero using `@react-three/fiber` + `@react-three/drei` (starfield + gentle orbit)
+- Theme toggle (dark/light) with localStorage
+- Projects grid and About section with placeholder content (replace freely)
+- Contact mailto link and Instagram link
+
+## Quick start
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Run dev server:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173
+
+## Deploy
+I recommend deploying on **Vercel** (auto on push) or **Netlify**. If you prefer GitHub Pages, build the site (`npm run build`) and deploy the `dist/` folder using your chosen method.
+
+## Customize
+- Replace placeholder images in `src/components/About.jsx` and `Projects.jsx` with your own assets.
+- Edit the hero text in `src/components/Hero.jsx`.
+- Add more project cards in `src/components/Projects.jsx`.
+
+---
+
+Enjoy! If you want I can:
+- Push this to a ready GitHub repo structure and give you a ZIP,
+- Swap the Three.js starfield for a custom shader or orbital starmap,
+- Convert to TypeScript,
+- Add a deploy GitHub Action or Vercel config.
+
+
+---- END OF FILES ----
 
